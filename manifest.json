@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "h0pped.dock",
-  "name": "Dock with Minimized Dots",
-  "version": "1.0.0",
+  "name": "Dock with Dots",
+  "version": "1.1.0",
   "author": "h0pped",
   "license": "MIT",
-  "description": "Omarchy's app dock, with a dot under apps that have minimized windows",
+  "description": "Omarchy's app dock, with a dot under open apps, hollow when a window is minimized",
   "kinds": [
     "service"
   ],

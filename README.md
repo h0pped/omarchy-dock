@@ -1,10 +1,10 @@
 # Omarchy Dock
 
-The app dock from [Omarchy](https://omarchy.org), with a small dot under every app that has a minimized window.
+The app dock from [Omarchy](https://omarchy.org), with a small dot under every open app. The dot is hollow while the app has a minimized window.
 
-<img src="screenshots/dock.png" width="580" alt="The dock, with a dot under five of its apps">
+<img src="screenshots/dock.png" width="580" alt="The dock, with filled dots under four open apps and a hollow one under the terminal, which has a minimized window">
 
-Open apps get no dot, only those with a window minimized (Super+M).
+Super+M minimizes a window; clicking the app in the dock brings it back.
 
 The dot sits on the screen-edge side of the icon wherever the dock is: under it at the bottom, beside it on the left or right, above it at the top. It takes its colour from the theme.
 
