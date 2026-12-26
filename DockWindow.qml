@@ -698,6 +698,7 @@ PanelWindow {
     required property string key
     readonly property var modelData: window.dock ? window.dock.itemFor(key) : null
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
+    readonly property bool hasMinimized: !!modelData && modelData.windows.some(function(other) { return other.minimized })
     readonly property bool lifted: window.dragIndex === index
     property point pressPoint
     property bool dragged: false
@@ -797,6 +798,31 @@ PanelWindow {
       transformOrigin: window.popOrigin
 
       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+    }
+
+    // A dot at the icon's screen-edge side, under it on a bottom dock, while
+    // any of the app's windows is minimized. It sits in the shelf's padding.
+    Rectangle {
+      readonly property real room: Style.spacing.sm
+      readonly property real middle: window.iconInset + (window.iconSize - width) / 2
+      readonly property real before: window.iconInset - (room + width) / 2
+      readonly property real after: window.iconInset + window.iconSize + (room - width) / 2
+
+      width: Math.max(4, Math.round(window.iconSize * 0.11))
+      height: width
+      radius: width / 2
+      color: Commons.Color.bar.text
+      opacity: appSlot.hasMinimized ? 1 : 0
+      visible: opacity > 0
+      x: window.leftInset + (window.position === "left" ? before : window.position === "right" ? after : middle)
+      y: window.topInset + (window.position === "top" ? before : window.position === "bottom" ? after : middle)
+      transform: Translate {
+        x: window.vertical ? 0 : appSlot.displayedShift
+        y: window.vertical ? appSlot.displayedShift : 0
+      }
+
+      Behavior on opacity { NumberAnimation { duration: Style.duration(150); easing.type: Easing.OutCubic } }
+      Behavior on color { ColorAnimation { duration: Style.duration(250); easing.type: Easing.OutCubic } }
     }
 
     // With animations off it holds still rather than spinning through

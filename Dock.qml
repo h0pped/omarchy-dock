@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Commons
+import "file:///usr/share/omarchy/shell/services" as Services
 import "DockModel.js" as DockModel
 
 // An app dock: pinned apps, running apps, and a grid of every app. A floating
@@ -16,9 +17,48 @@ Item {
   property var shell: null
   property var manifest: null
 
-  readonly property var appLibrary: shell ? shell.appLibrary : null
-  readonly property var dockConfig: shell && shell.shellConfig && shell.shellConfig.dock ? shell.shellConfig.dock : ({})
-  readonly property var defaultDockConfig: shell && shell.defaultsConfig && shell.defaultsConfig.dock ? shell.defaultsConfig.dock : ({})
+  // The shell hands a cloned dock neither its config nor its app library, so
+  // this one reads shell.json itself and keeps an app library of its own.
+  readonly property var appLibrary: ownLibrary
+  readonly property var userConfig: parseConfig(userConfigFile.text)
+  readonly property var defaultsConfig: parseConfig(defaultsConfigFile.text)
+  readonly property var defaultDockConfig: defaultsConfig && defaultsConfig.dock ? defaultsConfig.dock : ({})
+  readonly property var dockConfig: userConfig ? (userConfig.dock || ({})) : defaultDockConfig
+
+  function parseConfig(text) {
+    try {
+      var parsed = JSON.parse(text)
+      return parsed && parsed.version === 1 ? parsed : null
+    } catch (e) {
+      return null
+    }
+  }
+
+  WatchedFile {
+    id: userConfigFile
+    path: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
+  }
+
+  WatchedFile {
+    id: defaultsConfigFile
+    path: Quickshell.env("OMARCHY_PATH") + "/config/omarchy/shell.json"
+  }
+
+  Services.AppLibrary {
+    id: ownLibrary
+    shell: libraryShell
+  }
+
+  // The library shows "Launching ..." through the shell's OSD, which a clone
+  // may only reach over IPC.
+  QtObject {
+    id: libraryShell
+    readonly property var bar: root.shell ? root.shell.bar : null
+
+    function summon(id, payload) { Quickshell.execDetached(["omarchy-shell", "shell", "summon", id, payload]) }
+    function hide(id) { Quickshell.execDetached(["omarchy-shell", "shell", "hide", id]) }
+  }
+
   readonly property string position: DockModel.normalizePosition(dockConfig.position)
   readonly property bool vertical: DockModel.isVertical(position)
   readonly property string visibility: DockModel.normalizeVisibility(dockConfig.visibility, dockConfig.autohide)

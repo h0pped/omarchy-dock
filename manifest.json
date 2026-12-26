@@ -1,14 +1,18 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.dock",
-  "name": "Dock",
+  "id": "h0pped.dock",
+  "name": "Dock with Minimized Dots",
   "version": "1.0.0",
-  "author": "Omarchy",
-  "description": "App dock shown on floating workspaces",
+  "author": "h0pped",
+  "license": "MIT",
+  "description": "Omarchy's app dock, with a dot under apps that have minimized windows",
   "kinds": [
     "service"
   ],
   "entryPoints": {
     "service": "Dock.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.dock"
   }
 }
